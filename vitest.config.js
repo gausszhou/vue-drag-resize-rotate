@@ -1,10 +1,18 @@
-import { defineConfig } from 'vitest/config'
+import path from "path";
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  test: {
-    coverage: {
-      reporter: ['text'],
-      provider: 'istanbul' // or 'c8'
-    },
+  resolve: {
+    alias: {
+      "@": path.resolve(process.cwd(), "src")
+    }
   },
-})
+  test: {
+    environment: "jsdom",
+    coverage: {
+      reporter: ["text"],
+      provider: "istanbul",
+      include: ["src/components/vue-drag-resize-rotate/utils/**/*.js"]
+    }
+  }
+});
