@@ -81,6 +81,12 @@ describe("组件渲染", () => {
       expect(wrapper.element.style.width).toBe("150px");
       expect(wrapper.element.style.height).toBe("90px");
     });
+
+    it("formatTransformVal 支持负坐标和小数", () => {
+      const wrapper = setup();
+
+      expect(wrapper.vm.formatTransformVal("translate(-10.5px, 20.25px) rotate(-45deg)")).toEqual([-10.5, 20.25, "-45"]);
+    });
   });
 
   describe("控制手柄", () => {

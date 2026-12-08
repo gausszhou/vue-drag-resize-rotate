@@ -560,10 +560,10 @@ export default {
     }
   },
   created: function () {
-    // eslint-disable-next-line 无效的prop：minWidth不能大于maxWidth
+    // eslint-disable-next-line no-console
     if (this.maxWidth && this.minWidth > this.maxWidth)
       console.warn("[Vdr warn]: Invalid prop: minWidth cannot be greater than maxWidth");
-    // eslint-disable-next-line 无效prop：minHeight不能大于maxHeight'
+    // eslint-disable-next-line no-console
     if (this.maxWidth && this.minHeight > this.maxHeight)
       console.warn("[Vdr warn]: Invalid prop: minHeight cannot be greater than maxHeight");
     this.elmX = 0;
@@ -1482,9 +1482,9 @@ export default {
       const bln = AllLength === 1;
       return { groupWidth, groupHeight, groupLeft, groupTop, bln };
     },
-    // 修复 正则获取left与top  string.match(/[\d|\.]+/g)
+    // 修复 正则获取left与top  string.match(/-?\d+(?:\.\d+)?/g)
     formatTransformVal(string) {
-      let [left, top, rotate = 0] = string.match(/[\d|\.]+/g);
+      let [left, top, rotate = 0] = string.match(/-?\d+(?:\.\d+)?/g);
       if (top === undefined) top = 0;
       return [Number(left), Number(top), rotate];
     }
