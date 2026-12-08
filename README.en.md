@@ -65,22 +65,6 @@ export default {
 </script>
 ```
 
-## Todo list
- 
-- [x] Fixed some regular judgment problems and 1px error of container size
-- [x] Integrate auto-align function
-- [x] Integrate and refactor rotation function
-   - [x] realizes rotation, can stretch the size when rotating, and does not move to the vertex
-   - [x] Rotary handle style follows angle changes
-- [x] fix aspect ratio
-   - [x] allow external incoming aspect ratio
-- [x] fix zoom
-- [ ] rebuild code
-   - [ ] Extract logic
-   - [ ] Optimized performance
-
-> Tip: After turning on the rotation, the grid alignment and parent container restrictions will be invalid, and there will be Breaking Changes to be refactored! ! !
-
 ## References
 
 ```shell
