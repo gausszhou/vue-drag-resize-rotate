@@ -2,6 +2,7 @@ node_modules/
 public/markdown/
 dist/
 lib/
+coverage/
 
 package-lock.json
 # macos hidden files
