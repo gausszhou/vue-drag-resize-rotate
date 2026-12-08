@@ -6,6 +6,7 @@
   "main": "lib/bundle.umd.js",
   "export": "lib/bundle.umd.js",
   "private": false,
+  "packageManager": "pnpm@11.22.0",
   "publishConfig": {
     "access": "public"
   },
