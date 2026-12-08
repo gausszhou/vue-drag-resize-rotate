@@ -36,3 +36,29 @@ jobs:
 
       - name: Run tests
         run: pnpm test
+
+  quality:
+    name: Lint & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run lint
+        run: pnpm lint
+
+      - name: Build library
+        run: pnpm build:lib
+
+      - name: Build demo
+        run: pnpm build

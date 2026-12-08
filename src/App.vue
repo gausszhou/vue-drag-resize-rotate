@@ -107,7 +107,9 @@ export default {
             try {
               let preCode = hljs.highlight(lang, str, true).value;
               return preCode;
-            } catch (e) {}
+            } catch (e) {
+              // ignore highlight errors
+            }
           }
         }
       });
