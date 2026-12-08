@@ -6,11 +6,6 @@
 <a href="https://github.com/gausszhou/vue-drag-resize-rotate/blob/master/README.md">简体中文</a> | English
 </p>
 
-## Tips
-
-> Please detour if the elements dragged at the same time reach more than 50+ businesses
-
-
 ## Online demo
 
 [Chinese online demo address](https://gausszhou.github.io/vue-drag-resize-rotate)

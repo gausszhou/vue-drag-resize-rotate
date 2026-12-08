@@ -6,11 +6,6 @@
 简体中文 | <a href="https://github.com/gausszhou/vue-drag-resize-rotate/blob/master/README.en.md">English</a>
 </p>
 
-## 友情提示
-
-> 同时拖动的元素达到50+以上业务的请绕道
-
-
 ## 在线演示
 
 [中文在线演示地址](https://gausszhou.github.io/vue-drag-resize-rotate)
