@@ -1105,7 +1105,6 @@ export default {
       }
       // 纵横比限制
       if (this.lockAspectRatio) {
-        console.log(this.lockAspectRatio, this.aspectFactor);
         if (newW / newH > this.aspectFactor) {
           newW = newH * this.aspectFactor;
         } else {
