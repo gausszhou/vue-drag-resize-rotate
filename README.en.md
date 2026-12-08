@@ -15,6 +15,10 @@
 
 [Chinese online demo address](https://gausszhou.github.io/vue-drag-resize-rotate)
 
+## Roadmap
+
+See [ROADMAP.md](./ROADMAP.md) for version plans, known limitations and issue directions (in Chinese).
+
 ## Getting started
 
 ```bash

@@ -15,6 +15,10 @@
 
 [中文在线演示地址](https://gausszhou.github.io/vue-drag-resize-rotate)
 
+## 路线图
+
+后续版本规划、已知限制与 issue 处理方向见 [ROADMAP.md](./ROADMAP.md)。
+
 ## 快速上手
 
 ```bash
