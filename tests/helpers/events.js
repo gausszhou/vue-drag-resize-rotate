@@ -1,4 +1,5 @@
 export function createMouseEvent(type, x, y, options = {}) {
+  const { which = 1, ...eventOptions } = options;
   const event = new MouseEvent(type, {
     bubbles: true,
     cancelable: true,
@@ -6,12 +7,12 @@ export function createMouseEvent(type, x, y, options = {}) {
     clientY: y,
     button: 0,
     buttons: 1,
-    ...options
+    ...eventOptions
   });
 
   // jsdom 没有实现 MouseEvent.which 和 pageX/pageY，组件依赖这两个属性
   Object.defineProperties(event, {
-    which: { value: 1 },
+    which: { value: which },
     pageX: { value: x },
     pageY: { value: y }
   });

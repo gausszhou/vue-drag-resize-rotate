@@ -119,4 +119,25 @@ describe("组件 props 与 watcher", () => {
     expect(wrapper.vm.width).toBe(150);
     expect(wrapper.vm.height).toBe(120);
   });
+
+  it("锁定纵横比时通过 w/h 更新尺寸会同步另一边", async () => {
+    const wrapper = setup({
+      parent: true,
+      x: 0,
+      y: 0,
+      w: 200,
+      h: 100,
+      lockAspectRatio: true,
+      grid: [1, 1]
+    });
+    await wrapper.vm.$nextTick();
+
+    await wrapper.setProps({ w: 250 });
+    expect(wrapper.vm.width).toBe(250);
+    expect(wrapper.vm.height).toBe(125);
+
+    await wrapper.setProps({ h: 120 });
+    expect(wrapper.vm.height).toBe(120);
+    expect(wrapper.vm.width).toBe(240);
+  });
 });

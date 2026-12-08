@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { destroyVdr, mountVdr } from "../helpers/mount";
-import { flushEvents, mouseDown, mouseMove, mouseUp } from "../helpers/events";
+import { flushEvents, createMouseEvent, mouseDown, mouseMove, mouseUp } from "../helpers/events";
 
 describe("拖拽", () => {
   let ctx = null;
@@ -76,6 +76,25 @@ describe("拖拽", () => {
     expect(wrapper.vm.top).toBe(500);
   });
 
+  it("parent 且开启旋转时按半个宽高放宽边界", () => {
+    const wrapper = setup({
+      parent: true,
+      x: 0,
+      y: 0,
+      w: 100,
+      h: 100,
+      active: true,
+      rotatable: true,
+      grid: [1, 1]
+    });
+
+    mouseDown(wrapper.element, 50, 50);
+    mouseMove(1000, 1000);
+
+    expect(wrapper.vm.left).toBe(750);
+    expect(wrapper.vm.top).toBe(550);
+  });
+
   it("onDrag 返回 false 时取消本次移动", () => {
     const wrapper = setup({
       x: 10,
@@ -127,6 +146,31 @@ describe("拖拽", () => {
 
     mouseDown(wrapper.element, 50, 50);
     expect(wrapper.vm.dragging).toBe(false);
+  });
+
+  it("onDragStart 返回 false 时不进入拖拽状态", () => {
+    const wrapper = setup({
+      x: 10,
+      y: 10,
+      w: 100,
+      h: 100,
+      active: true,
+      onDragStart: () => false
+    });
+
+    mouseDown(wrapper.element, 50, 50);
+
+    expect(wrapper.vm.dragging).toBe(false);
+    expect(wrapper.emitted("activated")).toBeUndefined();
+  });
+
+  it("非鼠标左键按下时不响应", () => {
+    const wrapper = setup({ x: 10, y: 10, w: 100, h: 100, active: false });
+
+    wrapper.element.dispatchEvent(createMouseEvent("mousedown", 50, 50, { which: 0 }));
+
+    expect(wrapper.vm.dragging).toBe(false);
+    expect(wrapper.vm.enabled).toBe(false);
   });
 
   it("按下未激活组件时激活并派发 update:active", () => {

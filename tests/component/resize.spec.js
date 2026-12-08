@@ -112,6 +112,80 @@ describe("缩放", () => {
     expect(wrapper.vm.width / wrapper.vm.height).toBe(2);
   });
 
+  it("lockAspectRatio 在宽高比超出时以高度为准修正宽度", () => {
+    const wrapper = setup({
+      x: 0,
+      y: 0,
+      w: 200,
+      h: 100,
+      active: true,
+      lockAspectRatio: true
+    });
+
+    mouseDown(wrapper.find(".handle-br").element, 200, 100);
+    mouseMove(250, 100);
+
+    expect(wrapper.vm.width).toBe(200);
+    expect(wrapper.vm.height).toBe(100);
+  });
+
+  it("拖动 tr/bl 和四条边中点手柄时固定对边", () => {
+    const cases = [
+      {
+        handle: "tr",
+        down: [200, 0],
+        move: [220, -20],
+        expected: { width: 220, height: 120, right: 220, bottom: 100 }
+      },
+      {
+        handle: "bl",
+        down: [0, 100],
+        move: [20, 120],
+        expected: { width: 180, height: 120, left: 20, top: 0 }
+      },
+      {
+        handle: "tm",
+        down: [100, 0],
+        move: [100, -20],
+        expected: { width: 200, height: 120, left: 0, bottom: 100 }
+      },
+      {
+        handle: "bm",
+        down: [100, 100],
+        move: [100, 120],
+        expected: { width: 200, height: 120, left: 0, top: 0 }
+      },
+      {
+        handle: "ml",
+        down: [0, 50],
+        move: [-20, 50],
+        expected: { width: 220, height: 100, right: 200, top: 0 }
+      },
+      {
+        handle: "mr",
+        down: [200, 50],
+        move: [220, 50],
+        expected: { width: 220, height: 100, left: 0, top: 0 }
+      }
+    ];
+
+    cases.forEach(({ handle, down, move, expected }) => {
+      const wrapper = setup({ x: 0, y: 0, w: 200, h: 100, active: true, grid: [1, 1] });
+
+      mouseDown(wrapper.find(`.handle-${handle}`).element, down[0], down[1]);
+      mouseMove(move[0], move[1]);
+
+      expect(wrapper.vm.width).toBeCloseTo(expected.width, 6);
+      expect(wrapper.vm.height).toBeCloseTo(expected.height, 6);
+      if (expected.left !== undefined) expect(wrapper.vm.left).toBeCloseTo(expected.left, 6);
+      if (expected.top !== undefined) expect(wrapper.vm.top).toBeCloseTo(expected.top, 6);
+      if (expected.right !== undefined) expect(wrapper.vm.left + wrapper.vm.width).toBeCloseTo(expected.right, 6);
+      if (expected.bottom !== undefined) expect(wrapper.vm.top + wrapper.vm.height).toBeCloseTo(expected.bottom, 6);
+
+      destroyVdr(ctx);
+    });
+  });
+
   it("scaleRatio 缩放鼠标位移", () => {
     const wrapper = setup({
       x: 0,
@@ -137,6 +211,44 @@ describe("缩放", () => {
 
     expect(wrapper.vm.width).toBe(800);
     expect(wrapper.vm.height).toBe(600);
+  });
+
+  it("parent + maxWidth/maxHeight 时同时应用父容器和最大尺寸限制", () => {
+    const wrapper = setup({
+      parent: true,
+      x: 0,
+      y: 0,
+      w: 200,
+      h: 100,
+      active: true,
+      maxWidth: 300,
+      maxHeight: 200
+    });
+
+    mouseDown(wrapper.find(".handle-br").element, 200, 100);
+    mouseMove(250, 150);
+
+    expect(wrapper.vm.width).toBe(250);
+    expect(wrapper.vm.height).toBe(150);
+  });
+
+  it("parent 关闭且锁定纵横比、存在最大尺寸时正常缩放", () => {
+    const wrapper = setup({
+      x: 0,
+      y: 0,
+      w: 200,
+      h: 100,
+      active: true,
+      lockAspectRatio: true,
+      maxWidth: 300,
+      maxHeight: 200
+    });
+
+    mouseDown(wrapper.find(".handle-br").element, 200, 100);
+    mouseMove(240, 120);
+
+    expect(wrapper.vm.width).toBe(240);
+    expect(wrapper.vm.height).toBe(120);
   });
 
   it("旋转状态下缩放时对角顶点保持不动", () => {

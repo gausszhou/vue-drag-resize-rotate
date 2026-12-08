@@ -25,3 +25,20 @@ export function destroyVdr({ wrapper }) {
   document.body.innerHTML = "";
   document.body.removeAttribute("style");
 }
+
+/**
+ * 挂载一个同级元素，用于吸附 / 冲突检测测试。
+ * jsdom 没有布局，offsetWidth / offsetHeight 需要手动定义。
+ */
+export async function mountSibling(propsData = {}, { width = 200, height = 200 } = {}) {
+  const wrapper = mount(VueDragResizeRotate, {
+    propsData,
+    attachTo: document.body
+  });
+
+  await wrapper.vm.$nextTick();
+  Object.defineProperty(wrapper.element, "offsetWidth", { value: width, configurable: true });
+  Object.defineProperty(wrapper.element, "offsetHeight", { value: height, configurable: true });
+
+  return wrapper;
+}
