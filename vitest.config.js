@@ -15,7 +15,13 @@ export default defineConfig({
     coverage: {
       reporter: ["text"],
       provider: "istanbul",
-      include: ["src/components/vue-drag-resize-rotate/**/*.{js,vue}"]
+      include: ["src/components/vue-drag-resize-rotate/**/*.{js,vue}"],
+      thresholds: {
+        statements: 90,
+        branches: 80,
+        functions: 90,
+        lines: 90
+      }
     }
   }
 });
