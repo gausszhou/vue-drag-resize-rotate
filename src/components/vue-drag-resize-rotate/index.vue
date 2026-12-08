@@ -32,7 +32,15 @@
 
 <script>
 import { matchesSelectorToParentElements, getComputedSize, addEvent, removeEvent } from "./utils/dom";
-import { computeWidth, computeHeight, restrictToBounds, snapToGrid, rotatedPoint, getAngle } from "./utils/fns";
+import {
+  computeWidth,
+  computeHeight,
+  restrictToBounds,
+  snapToGrid,
+  rotatedPoint,
+  getAngle,
+  resizeWithAnchor
+} from "./utils/fns";
 
 export const events = {
   mouse: {
@@ -978,7 +986,7 @@ export default {
       // 考虑放缩
       deltaX = deltaX / scaleRatio;
       deltaY = deltaY / scaleRatio;
-      let diffX, diffY, scale, scaleB, scaleC, newX, newY, newW, newH;
+      let diffX, diffY, scale, scaleB, scaleC, newW, newH;
       let Fixed = {}; // 固定点
       let BX = {}; // 高度边选点
       let CX = {}; //  宽度边选点
@@ -1042,8 +1050,6 @@ export default {
             break;
         }
         // 反推宽高
-        newX = Fixed.x + (Vw.x + Vh.x) / 2;
-        newY = Fixed.y + (Vw.y + Vh.y) / 2;
         newW = Math.sqrt(Math.pow(Vw.x, 2) + Math.pow(Vw.y, 2));
         newH = Math.sqrt(Math.pow(Vh.x, 2) + Math.pow(Vh.y, 2));
       } else {
@@ -1088,13 +1094,9 @@ export default {
         Vw = { x: Vb.x * scaleB, y: Vb.y * scaleB };
         Vh = { x: Vc.x * scaleC, y: Vc.y * scaleC };
         // 反推宽高
-        newX = Fixed.x + (Vw.x + Vh.x) / 2;
-        newY = Fixed.y + (Vw.y + Vh.y) / 2;
         newW = Math.sqrt(Math.pow(Vw.x, 2) + Math.pow(Vw.y, 2));
         newH = Math.sqrt(Math.pow(Vh.x, 2) + Math.pow(Vh.y, 2));
       }
-      this.left = newX - newW / 2;
-      this.top = newY - newH / 2;
       // 大小限制
       newW = restrictToBounds(newW, this.minW || 0, this.maxW);
       newH = restrictToBounds(newH, this.minH || 0, this.maxH);
@@ -1111,8 +1113,33 @@ export default {
           newH = newW / this.aspectFactor;
         }
       }
+      // 限制尺寸后重新按锚点计算位置，避免固定角/边发生漂移
+      const anchors = {
+        tl: [1, 1],
+        tr: [-1, 1],
+        bl: [1, -1],
+        br: [-1, -1],
+        tm: [0, 1],
+        bm: [0, -1],
+        ml: [1, 0],
+        mr: [-1, 0]
+      };
+      const [anchorX, anchorY] = anchors[handle] || [0, 0];
+      const position = resizeWithAnchor(
+        { left: this.left, top: this.top, width: this.width, height: this.height },
+        newW,
+        newH,
+        anchorX,
+        anchorY,
+        Number(this.rotate) || 0
+      );
+      this.left = position.left;
+      this.top = position.top;
       this.width = newW;
       this.height = newH;
+      // w/h 为 auto 时，用户首次缩放后切换为固定像素尺寸
+      this.widthTouched = true;
+      this.heightTouched = true;
       this.$emit("resizing", this.left, this.top, this.width, this.height);
     },
     changeWidth(val) {

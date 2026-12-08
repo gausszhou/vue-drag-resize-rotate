@@ -271,4 +271,77 @@ describe("缩放", () => {
     const wrapper = setup({ x: 0, y: 0, w: 200, h: 100, active: true, resizable: false });
     expect(wrapper.find(".handle-br").exists()).toBe(false);
   });
+
+  it("w/h 为 auto 时首次缩放后切换为像素尺寸", async () => {
+    const wrapper = setup({ w: "auto", h: "auto", active: true, grid: [1, 1] });
+    // jsdom 无法测量内容尺寸，这里模拟 auto 被内容撑开后的测量值
+    await wrapper.setData({ width: 200, height: 100 });
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.element.style.width).toBe("auto");
+    expect(wrapper.element.style.height).toBe("auto");
+
+    mouseDown(wrapper.find(".handle-br").element, 200, 100);
+    mouseMove(250, 150);
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.vm.widthTouched).toBe(true);
+    expect(wrapper.vm.heightTouched).toBe(true);
+    expect(wrapper.element.style.width).toBe("250px");
+    expect(wrapper.element.style.height).toBe("150px");
+  });
+
+  it("锁定纵横比时非右下角缩放不会移动固定角", () => {
+    const cases = [
+      { handle: "tl", down: [0, 0], move: [-50, -50], assert: "br" },
+      { handle: "tr", down: [200, 0], move: [220, -20], assert: "bl" },
+      { handle: "bl", down: [0, 100], move: [20, 120], assert: "tr" }
+    ];
+
+    cases.forEach(({ handle, down, move, assert }) => {
+      const wrapper = setup({ x: 0, y: 0, w: 200, h: 100, active: true, lockAspectRatio: true, grid: [1, 1] });
+
+      mouseDown(wrapper.find(`.handle-${handle}`).element, down[0], down[1]);
+      mouseMove(move[0], move[1]);
+
+      expect(wrapper.vm.width / wrapper.vm.height).toBeCloseTo(2, 6);
+
+      if (assert === "br") {
+        expect(wrapper.vm.left + wrapper.vm.width).toBeCloseTo(200, 6);
+        expect(wrapper.vm.top + wrapper.vm.height).toBeCloseTo(100, 6);
+      }
+      if (assert === "bl") {
+        expect(wrapper.vm.left).toBeCloseTo(0, 6);
+        expect(wrapper.vm.top + wrapper.vm.height).toBeCloseTo(100, 6);
+      }
+      if (assert === "tr") {
+        expect(wrapper.vm.left + wrapper.vm.width).toBeCloseTo(200, 6);
+        expect(wrapper.vm.top).toBeCloseTo(0, 6);
+      }
+
+      destroyVdr(ctx);
+    });
+  });
+
+  it("旋转 + 锁定纵横比缩放时固定角不移动", () => {
+    const wrapper = setup({ x: 0, y: 0, w: 200, h: 100, r: 45, active: true, lockAspectRatio: true });
+    const beforeBR = rotatedPoint(100, 50, 200, 100, 45);
+
+    mouseDown(wrapper.find(".handle-tl").element, 0, 0);
+    mouseMove(-50, -50);
+
+    const centerX = wrapper.vm.left + wrapper.vm.width / 2;
+    const centerY = wrapper.vm.top + wrapper.vm.height / 2;
+    const afterBR = rotatedPoint(
+      centerX,
+      centerY,
+      wrapper.vm.left + wrapper.vm.width,
+      wrapper.vm.top + wrapper.vm.height,
+      45
+    );
+
+    expect(wrapper.vm.width / wrapper.vm.height).toBeCloseTo(2, 6);
+    expect(afterBR.x).toBeCloseTo(beforeBR.x, 5);
+    expect(afterBR.y).toBeCloseTo(beforeBR.y, 5);
+  });
 });
