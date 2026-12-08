@@ -49,3 +49,24 @@ export function getAngle(x, y) {
   if (theta < 0) theta = 360 + theta; // 控制角度在0~360度
   return theta; // 返回角度
 }
+
+/**
+ * 计算缩放后保持锚点位置不变的 left/top。
+ * anchorX / anchorY 取值 -1、0、1，表示锚点相对中心的方向。
+ */
+export function resizeWithAnchor(rect, newWidth, newHeight, anchorX, anchorY, rotate = 0) {
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+  const anchor = rotatedPoint(
+    centerX,
+    centerY,
+    centerX + (anchorX * rect.width) / 2,
+    centerY + (anchorY * rect.height) / 2,
+    rotate
+  );
+  const offset = rotatedPoint(0, 0, (anchorX * newWidth) / 2, (anchorY * newHeight) / 2, rotate);
+  return {
+    left: anchor.x - offset.x - newWidth / 2,
+    top: anchor.y - offset.y - newHeight / 2
+  };
+}

@@ -4,6 +4,7 @@ import {
   computeWidth,
   getAngle,
   isFunction,
+  resizeWithAnchor,
   restrictToBounds,
   rotatedPoint,
   snapToGrid
@@ -154,6 +155,35 @@ describe("fns", () => {
     it("结果四舍五入为整数", () => {
       expect(Number.isInteger(getAngle(1, 0.001))).toBe(true);
       expect(getAngle(-1, 0.001)).toBe(180);
+    });
+  });
+
+  describe("resizeWithAnchor", () => {
+    const rect = { left: 50, top: 40, width: 200, height: 100 };
+
+    it("不旋转时保持锚点位置", () => {
+      // 右下角缩放，固定左上角（rotate 使用默认值 0）
+      expect(resizeWithAnchor(rect, 250, 150, -1, -1)).toEqual({ left: 50, top: 40 });
+      // 左上角缩放，固定右下角
+      expect(resizeWithAnchor(rect, 250, 150, 1, 1, 0)).toEqual({ left: 0, top: -10 });
+      // 上边中点缩放，固定底边中心
+      expect(resizeWithAnchor(rect, 220, 150, 0, 1, 0)).toEqual({ left: 40, top: -10 });
+      // 左边中点缩放，固定右边中心
+      expect(resizeWithAnchor(rect, 220, 150, 1, 0, 0)).toEqual({ left: 30, top: 15 });
+    });
+
+    it("旋转时保持锚点的绝对坐标", () => {
+      const rotate = 45;
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      // 左上角作为锚点
+      const anchorBefore = rotatedPoint(centerX, centerY, rect.left, rect.top, rotate);
+
+      const { left, top } = resizeWithAnchor(rect, 250, 130, -1, -1, rotate);
+      const anchorAfter = rotatedPoint(left + 125, top + 65, left, top, rotate);
+
+      expect(anchorAfter.x).toBeCloseTo(anchorBefore.x, 6);
+      expect(anchorAfter.y).toBeCloseTo(anchorBefore.y, 6);
     });
   });
 });
