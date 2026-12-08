@@ -38,6 +38,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.14.6",
+    "@vitejs/plugin-vue2": "^2.3.4",
     "@vitest/coverage-istanbul": "^0.24.3",
     "@vue/cli-plugin-babel": "~4.5.0",
     "@vue/cli-plugin-eslint": "^3.11.0",

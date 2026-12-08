@@ -1,7 +1,9 @@
 import path from "path";
+import vue from "@vitejs/plugin-vue2";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  plugins: [vue()],
   resolve: {
     alias: {
       "@": path.resolve(process.cwd(), "src")
@@ -9,10 +11,11 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    setupFiles: ["tests/setup.js"],
     coverage: {
       reporter: ["text"],
       provider: "istanbul",
-      include: ["src/components/vue-drag-resize-rotate/utils/**/*.js"]
+      include: ["src/components/vue-drag-resize-rotate/**/*.{js,vue}"]
     }
   }
 });
